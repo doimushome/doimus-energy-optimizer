@@ -1,0 +1,118 @@
+{
+  "schema": {
+    "type": "object",
+    "properties": {
+      "loads": {
+        "type": "array",
+        "title": "Flexible loads",
+        "items": { "type": "string", "title": "Device ID" },
+        "description": "Choose the plugs and appliances the optimizer may switch on. Tap Scan to pick them.",
+        "discover": {
+          "action": "discover",
+          "params": { "kind": "load" },
+          "labelKey": "label",
+          "valueKey": "value",
+          "hint": "Tap Scan to pick plugs and appliances"
+        }
+      },
+      "pv_kwp": {
+        "type": "number",
+        "title": "Solar array size (kWp)",
+        "default": 3,
+        "minimum": 0.1,
+        "maximum": 100,
+        "description": "Installed solar capacity used to turn the hub's solar forecast into expected watts."
+      },
+      "cheap_hours": {
+        "type": "string",
+        "title": "Cheap hours",
+        "default": "22:00-06:00",
+        "description": "Local time window when electricity is cheapest, e.g. 22:00-06:00. Comma-separate several windows."
+      },
+      "price_per_kwh": {
+        "type": "number",
+        "title": "Normal price per kWh",
+        "default": 0.25,
+        "minimum": 0,
+        "description": "Used to estimate how much a solar or cheap-hour run saves."
+      },
+      "cheap_price_per_kwh": {
+        "type": "number",
+        "title": "Cheap price per kWh",
+        "default": 0.12,
+        "minimum": 0,
+        "description": "Price during the cheap hours above."
+      },
+      "house_load_w": {
+        "type": "number",
+        "title": "Household load (W)",
+        "default": 300,
+        "minimum": 0,
+        "maximum": 10000,
+        "advanced": true,
+        "description": "Normal consumption subtracted from solar production before a load can start."
+      },
+      "load_w": {
+        "type": "number",
+        "title": "Default load draw (W)",
+        "default": 1200,
+        "minimum": 0,
+        "maximum": 20000,
+        "advanced": true,
+        "description": "Expected watts when a load does not report its own power."
+      },
+      "max_concurrent_loads": {
+        "type": "integer",
+        "title": "Maximum loads at once",
+        "default": 1,
+        "minimum": 1,
+        "maximum": 10,
+        "advanced": true,
+        "description": "How many selected loads may run together. One is the safe default."
+      },
+      "run_minutes": {
+        "type": "integer",
+        "title": "Run time once started (minutes)",
+        "default": 120,
+        "minimum": 1,
+        "maximum": 1440,
+        "advanced": true,
+        "description": "How long a load runs before the optimizer switches its plug off."
+      },
+      "runs_per_day": {
+        "type": "integer",
+        "title": "Runs per day per load",
+        "default": 1,
+        "minimum": 1,
+        "maximum": 10,
+        "advanced": true,
+        "description": "Maximum times each load is started per day."
+      },
+      "override_minutes": {
+        "type": "integer",
+        "title": "Respect hand changes for (minutes)",
+        "default": 30,
+        "minimum": 0,
+        "maximum": 480,
+        "advanced": true,
+        "description": "How long a load switched by hand is left alone."
+      },
+      "interval_seconds": {
+        "type": "integer",
+        "title": "Check interval (seconds)",
+        "default": 60,
+        "minimum": 15,
+        "maximum": 3600,
+        "advanced": true
+      },
+      "timezone": {
+        "type": "string",
+        "title": "Timezone",
+        "placeholder": "Europe/Rome",
+        "advanced": true,
+        "description": "IANA timezone used for the cheap-hour window. Leave empty to use the hub's timezone."
+      }
+    },
+    "required": []
+  }
+}
