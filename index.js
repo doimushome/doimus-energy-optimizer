@@ -231,20 +231,6 @@ function livePv(current) {
   return null;
 }
 
-function livePlant(current) {
-  for (const entry of current.mirror.values()) {
-    if (entry.id === STATUS_ID) continue;
-    if (entry.state.grid_power !== undefined || entry.state.load_power !== undefined) {
-      return {
-        loadW: num(entry.state.load_power, null),
-        gridW: num(entry.state.grid_power, null),
-        batterySoc: num(entry.state.battery_soc, null),
-      };
-    }
-  }
-  return null;
-}
-
 function labelFor(entry) {
   return (entry && (entry.name || entry.id)) || "";
 }
@@ -327,10 +313,9 @@ function stopLoad(current, entry, now, today) {
   const saved = opportunity === "cheap"
     ? kwh * Math.max(0, current.cfg.pricePerKwh - current.cfg.cheapPrice)
     : kwh * current.cfg.pricePerKwh;
-  const day = current.savedByDay.get(today) || { kwh: 0, saved: 0 };
-  day.kwh += kwh;
-  day.saved += saved;
-  current.savedByDay.set(today, day);
+  if (current.savedDay.date !== today) current.savedDay = { date: today, kwh: 0, saved: 0 };
+  current.savedDay.kwh += kwh;
+  current.savedDay.saved += saved;
   log("info", `${labelFor(entry)}: finished its run (${round(kwh, 2)} kWh)`);
   return { watts, kwh, saved, elapsedMs: owned ? now - owned.startedAt : current.cfg.runMs };
 }
@@ -350,8 +335,6 @@ function evaluate(current) {
   const solarNowW = pv !== null ? pv : forecastNowW;
   const cheapWindow = inCheapWindow(now, cfg.cheapWindows, cfg.timezone);
   const cheap = Boolean(cheapWindow);
-  const tariffNow = cheap ? cfg.cheapPrice : cfg.pricePerKwh;
-  const plant = livePlant(current);
 
   const statuses = [];
   let startedName = "";
@@ -431,7 +414,7 @@ function evaluate(current) {
   const runningNames = entries
     .filter(({ entry }) => entry && controllable(entry) && truthyOn(entry.state.on))
     .map(({ entry }) => labelFor(entry));
-  const savedDay = current.savedByDay.get(today) || { kwh: 0, saved: 0 };
+  const savedDay = current.savedDay.date === today ? current.savedDay : { kwh: 0, saved: 0 };
 
   let mode = "idle";
   let statusText = "Waiting for solar surplus or cheap hours";
@@ -483,8 +466,6 @@ function evaluate(current) {
     surplus: surplusNow,
     cheap,
     cheapWindow,
-    tariffNow,
-    plant,
     savedDay,
     activeWatts,
   });
@@ -502,13 +483,10 @@ function evaluate(current) {
     status_text: statusText,
     mode,
     solar_now: solarNowW === null ? "" : round(solarNowW, 0),
-    forecast_solar_w: forecastNowW === null ? "" : round(forecastNowW, 0),
     surplus: surplusNow,
     tariff: cheap ? "cheap" : "normal",
-    price_now: round(tariffNow, 3),
     running: runningNames.join(", "),
     saved_today: round(savedDay.kwh, 2),
-    saved_today_cost: round(savedDay.saved, 2),
     next_window: nextWindow,
     details,
   };
@@ -540,13 +518,6 @@ function detailsFor(current, view) {
     if (view.forecastNowW !== null) parts.push(`${Math.round(view.forecastNowW)} W forecast`);
     const surplus = view.surplus === "" ? "—" : `${view.surplus} W`;
     lines.push(`Solar: ${parts.join(", ")}; home uses ${cfg.houseLoadW} W${view.activeWatts ? ` + ${Math.round(view.activeWatts)} W loads` : ""} → surplus ${surplus}`);
-  }
-  if (view.plant) {
-    const bits = [];
-    if (view.plant.loadW !== null) bits.push(`house ${Math.round(view.plant.loadW)} W`);
-    if (view.plant.gridW !== null) bits.push(`grid ${view.plant.gridW > 0 ? `${Math.round(view.plant.gridW)} W import` : `${Math.round(Math.abs(view.plant.gridW))} W export`}`);
-    if (view.plant.batterySoc !== null) bits.push(`battery ${Math.round(view.plant.batterySoc)}%`);
-    if (bits.length) lines.push(`Inverter: ${bits.join(", ")}`);
   }
   lines.push(view.cheap
     ? `Tariff: cheap window until ${clockText(view.cheapWindow.end)} (${cfg.cheapPrice}/kWh)`
@@ -585,13 +556,10 @@ function initialState() {
     status_text: "Waiting for solar surplus or cheap hours",
     mode: "idle",
     solar_now: "",
-    forecast_solar_w: "",
     surplus: "",
     tariff: "normal",
-    price_now: 0.25,
     running: "",
     saved_today: 0,
-    saved_today_cost: 0,
     next_window: "—",
     details: "No solar or tariff data yet.",
   };
@@ -610,7 +578,7 @@ function start(config, api) {
     owned: new Map(),
     onWatts: new Map(),
     runs: new Map(),
-    savedByDay: new Map(),
+    savedDay: { date: "", kwh: 0, saved: 0 },
     opportunity: "solar",
     enabled: readEnabled(),
     subtitle: null,
@@ -737,9 +705,5 @@ function __tick() {
 function __setNow(fn) {
   clockOverride = fn || null;
 }
-function __status() {
-  if (!state) return null;
-  return { mirrored: state.mirror.size, enabled: state.enabled };
-}
 
-module.exports = { start, setConfig, stop, __tick, __setNow, __status };
+module.exports = { start, setConfig, stop, __tick, __setNow };
