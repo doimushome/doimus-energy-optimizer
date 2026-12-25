@@ -97,7 +97,7 @@ function parseCheapWindows(text) {
     .map((segment) => {
       const match = /^(\d{1,2}):(\d{2})\s*-\s*(\d{1,2}):(\d{2})$/.exec(segment);
       if (!match) return null;
-      const [sh, sm, eh, em] = [1, 2, 3, 4].map((i) => Number(match[i]));
+      const [sh, sm, eh, em] = match.slice(1).map(Number);
       if (sh > 23 || eh > 23 || sm > 59 || em > 59) return null;
       return { start: sh * 60 + sm, end: eh * 60 + em };
     })
@@ -470,7 +470,7 @@ function evaluate(current) {
     activeWatts,
   });
 
-  const subtitle = subtitleFor(current, {
+  const subtitle = subtitleFor({
     enabled: current.enabled,
     mode,
     statusText,
@@ -497,7 +497,7 @@ function evaluate(current) {
   }
 }
 
-function subtitleFor(current, view) {
+function subtitleFor(view) {
   if (!view.enabled) return "Paused — load planning is off";
   if (!view.cfg.loads.length) return "Choose the loads to schedule in the plugin settings";
   if (view.runningNames.length) {
@@ -550,21 +550,6 @@ function statusDevice(statePatch, subtitle) {
   };
 }
 
-function initialState() {
-  return {
-    on: true,
-    status_text: "Waiting for solar surplus or cheap hours",
-    mode: "idle",
-    solar_now: "",
-    surplus: "",
-    tariff: "normal",
-    running: "",
-    saved_today: 0,
-    next_window: "—",
-    details: "No solar or tariff data yet.",
-  };
-}
-
 function start(config, api) {
   stop();
   const runtime = (typeof api.getConfig === "function" && api.getConfig()) || config;
@@ -588,7 +573,18 @@ function start(config, api) {
     now: nowMs,
   };
 
-  const patch = { ...initialState(), on: state.enabled };
+  const patch = {
+    on: state.enabled,
+    status_text: "Waiting for solar surplus or cheap hours",
+    mode: "idle",
+    solar_now: "",
+    surplus: "",
+    tariff: "normal",
+    running: "",
+    saved_today: 0,
+    next_window: "—",
+    details: "No solar or tariff data yet.",
+  };
   state.api.registerDevice(statusDevice(
     patch,
     state.enabled ? "Waiting for the hub's device list" : "Paused — load planning is off",
