@@ -27,8 +27,8 @@ no hardware, account or cloud of its own.
 
 ## Setup
 
-1. Install the plugin with `devices:read`, `devices:write` and
-   `devices:virtual`.
+1. Install the plugin with `devices:read`, `devices:write`, `devices:virtual`
+   and `notifications`.
 2. Open **Configure → Flexible loads** and tap **Scan** to pick your plugs and
    appliances (washing machine, dishwasher, water heater booster…).
 3. Set **Solar array size** if you have solar, and your **Cheap hours** and
@@ -46,6 +46,7 @@ no hardware, account or cloud of its own.
 | Max loads at once | 1 | How many selected loads may run together. |
 | Run time once started | 120 min | How long a started load runs before being switched off. |
 | Runs per day per load | 1 | Cap on starts per load per day. |
+| Send notifications | on | Push when a load starts and when it finishes its run. |
 | Respect hand changes | 30 min | Pause after a manual switch. |
 | Household load / default draw | 300 W / 1200 W | Advanced solar budget values. |
 | Check interval | 60 s | How often the plan is evaluated. |

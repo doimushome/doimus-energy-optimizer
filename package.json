@@ -1,6 +1,6 @@
 {
   "name": "doimus-energy-optimizer",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Local flexible-load energy optimizer: runs selected plugs and appliances on solar surplus or cheap tariff hours",
   "license": "MIT",
   "main": "index.js",
@@ -9,7 +9,8 @@
     "permissions": [
       "devices:read",
       "devices:write",
-      "devices:virtual"
+      "devices:virtual",
+      "notifications"
     ],
     "test_action": "testConfig"
   },

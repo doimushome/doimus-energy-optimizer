@@ -97,6 +97,12 @@
         "advanced": true,
         "description": "How long a load switched by hand is left alone."
       },
+      "notify": {
+        "type": "boolean",
+        "title": "Send notifications",
+        "default": true,
+        "description": "Send a push notification when a load starts and when it finishes its run."
+      },
       "interval_seconds": {
         "type": "integer",
         "title": "Check interval (seconds)",

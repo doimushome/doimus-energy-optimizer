@@ -44,6 +44,12 @@ function log(level, message) {
   }
 }
 
+function notify(current, body) {
+  if (!current || !current.cfg.notify) return;
+  if (typeof current.api.notify !== "function") return;
+  current.api.notify("Energy Optimizer", body, { deviceId: STATUS_ID });
+}
+
 function dataFile() {
   const dir = process.env.DOIMUS_DATA || path.join(process.env.HOME || ".", ".doimus");
   return path.join(dir, DATA_FILE);
@@ -125,6 +131,7 @@ function readConfig(raw) {
     runMs: clamp(num(cfg.run_minutes, 120), 1, 1440) * 60000,
     runsPerDay: clamp(Math.round(num(cfg.runs_per_day, 1)), 1, 10),
     overrideMs: clamp(num(cfg.override_minutes, 30), 0, 480) * 60000,
+    notify: cfg.notify !== false,
     intervalMs: clamp(num(cfg.interval_seconds, 60), 15, 3600) * 1000,
     timezone: String(cfg.timezone || "").trim() || defaultTz,
   };
@@ -298,6 +305,7 @@ function startLoad(current, entry, now, today) {
   const count = runRecord(current, id, today) + 1;
   current.runs.set(id, { date: today, count });
   log("info", `${labelFor(entry)}: switched on (${current.opportunity})`);
+  notify(current, `${labelFor(entry)} started — ${current.opportunity === "cheap" ? "cheap hours" : "solar surplus"}`);
 }
 
 function stopLoad(current, entry, now, today) {
@@ -317,6 +325,7 @@ function stopLoad(current, entry, now, today) {
   current.savedDay.kwh += kwh;
   current.savedDay.saved += saved;
   log("info", `${labelFor(entry)}: finished its run (${round(kwh, 2)} kWh)`);
+  notify(current, `${labelFor(entry)} finished its run`);
   return { watts, kwh, saved, elapsedMs: owned ? now - owned.startedAt : current.cfg.runMs };
 }
 
